@@ -1,0 +1,12 @@
+{
+  "name": "knoxified-copilot",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true },
+  "vars": {
+    "CF_MODEL": "@cf/openai/gpt-oss-120b",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
+    // GEMINI_FALLBACK and TEST_MODE are set "on" in the Cloudflare dashboard only, when you choose.
+  }
+}
