@@ -2,6 +2,8 @@
   "name": "knoxified-copilot",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
   "vars": {

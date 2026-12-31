@@ -1,23 +1,16 @@
-import { verifyToken } from './auth.js';
+// No public address: only the dashboard reaches this, over a service binding,
+// after it has checked the login and gathered that user's own data.
 import { complete } from './llm.js';
-import { systemPrompt, recentTurns } from './prompt.js';
-
-const json = (data, status = 200) => Response.json(data, { status });
+import { systemPrompt, recentTurns, parseReply } from './prompt.js';
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
-    if (pathname === '/health') return json({ ok: true });
-    if (pathname !== '/chat' || request.method !== 'POST') return json({ error: 'Not found' }, 404);
-
-    const user = await verifyToken(request.headers.get('Authorization')?.replace(/^Bearer /, ''), env.COPILOT_SECRET);
-    if (!user) return json({ error: 'Not signed in' }, 401);
-
+    if (request.method !== 'POST' || new URL(request.url).pathname !== '/chat') return new Response('Not found', { status: 404 });
     const body = await request.json().catch(() => null);
     const turns = recentTurns(body?.messages);
-    if (turns.at(-1)?.role !== 'user') return json({ error: 'Send a user message' }, 400);
-
-    const reply = await complete(env, [{ role: 'system', content: systemPrompt(user) }, ...turns], body.provider);
-    return reply ? json(reply) : json({ error: 'No model could answer. Try again.' }, 502);
+    if (!body?.userId || turns.at(-1)?.role !== 'user') return Response.json({ error: 'Bad request' }, { status: 400 });
+    const reply = await complete(env, [{ role: 'system', content: systemPrompt(body) }, ...turns], body.provider);
+    if (!reply) return Response.json({ error: 'No model could answer' }, { status: 502 });
+    return Response.json({ ...parseReply(reply.text), provider: reply.provider });
   },
 };
