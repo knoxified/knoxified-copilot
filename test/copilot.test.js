@@ -12,3 +12,7 @@ test('an on/off request comes back as a proposal', async () => {
 });
 test('no user, no answer', async () => assert.equal((await ask(env(async () => ({})), {})).status, 400));
 test('untested fallback stays off', async () => assert.equal((await ask({ ...env(async () => { throw new Error('down'); }), GEMINI_API_KEY: 'k' })).status, 502));
+test('a move request comes back as a proposal', async () => {
+  const data = await (await ask(env(async () => ({ response: 'Tap to confirm. [[move:abc|2027-01-02T15:00:00+01:00]]' })))).json();
+  assert.deepEqual(data.move, { leadId: 'abc', newStart: '2027-01-02T15:00:00+01:00' });
+});
